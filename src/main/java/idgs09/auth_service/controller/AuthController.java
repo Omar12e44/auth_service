@@ -54,21 +54,23 @@ public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest login
         System.out.println("✅ Autenticación exitosa");
         SecurityContextHolder.getContext().setAuthentication(authentication);
         
-        // Generar JWT
-        String jwt = jwtUtils.generateJwtToken(loginRequest.getUsername());
-        System.out.println("🎟️ JWT generado: " + jwt.substring(0, 20) + "...");
-
         // Obtener datos del usuario
         User user = authService.findByUsername(loginRequest.getUsername());
+        String role = user.getRole().getName();
         
+        // Generar JWT con rol
+        String jwt = jwtUtils.generateJwtToken(loginRequest.getUsername(), user.getRole().getName());
+        System.out.println("🎟️ JWT generado: " + jwt.substring(0, 20) + "...");
+
         JwtResponse response = new JwtResponse(jwt, 
                                              user.getId(),
                                              user.getUsername(), 
                                              user.getEmail(),
                                              user.getNombre(),
-                                             user.getApellido());
-        
-        System.out.println("🎉 Login completado exitosamente");
+                                             user.getApellido(),
+                                             role);
+
+                                             System.out.println("🎉 Login completado exitosamente");
         return ResponseEntity.ok(response);
         
     } catch (BadCredentialsException e) {
@@ -108,6 +110,7 @@ public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest login
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            System.out.println("❌ Error al registrar usuario: " + e.getMessage());
             response.put("error", "Error al registrar usuario");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
@@ -130,6 +133,7 @@ public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest login
                     userInfo.put("nombre", user.getNombre());
                     userInfo.put("apellido", user.getApellido());
                     userInfo.put("activo", user.isActivo());
+                    userInfo.put("role", user.getRole().getName());
                     
                     return ResponseEntity.ok(userInfo);
                 }
@@ -160,6 +164,7 @@ public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest login
             userInfo.put("telefono", user.getTelefono());
             userInfo.put("activo", user.isActivo());
             userInfo.put("fechaCreacion", user.getFechaCreacion());
+            userInfo.put("role", user.getRole().getName());
             
             return ResponseEntity.ok(userInfo);
             

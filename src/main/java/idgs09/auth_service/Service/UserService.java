@@ -1,7 +1,9 @@
 package idgs09.auth_service.Service;
 
 import idgs09.auth_service.Dto.SignupRequest;
+import idgs09.auth_service.Model.Role;
 import idgs09.auth_service.Model.User;
+import idgs09.auth_service.Repository.RoleRepository;
 import idgs09.auth_service.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +18,9 @@ public class UserService {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private RoleRepository roleRepository;
     
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsernameAndActivoTrue(username);
@@ -44,6 +49,14 @@ public class UserService {
         user.setApellido(signUpRequest.getApellido());
         user.setTelefono(signUpRequest.getTelefono());
         
+        // Buscar el Role por ID y asignarlo
+        if (signUpRequest.getRuleId() != null) {
+            Optional<Role> role = roleRepository.findById(signUpRequest.getRuleId());
+            if (role.isPresent()) {
+                user.setRole(role.get());
+            }
+        }
+        
         return userRepository.save(user);
     }
     
@@ -52,3 +65,4 @@ public class UserService {
     }
     
 }
+

@@ -21,6 +21,7 @@ public class SignupRequest {
     private String nombre;
     private String apellido;
     private String telefono;
+    private Long ruleId; // Añadir campo para el ID del rol
 
     // Constructores
     public SignupRequest() {}
@@ -43,4 +44,12 @@ public class SignupRequest {
 
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
+
+    public Long getRuleId() {
+        return ruleId;
+    }
+
+    public void setRuleId(Long ruleId) {
+        this.ruleId = ruleId;
+    }
 }

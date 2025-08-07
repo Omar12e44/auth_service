@@ -1,0 +1,19 @@
+# Directorios a ignorar
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+
+# Archivos de configuración local
+application-local.properties
+application-dev.properties
+
+# Archivos de Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
